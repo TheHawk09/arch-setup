@@ -5,6 +5,7 @@ base-devel
 bash-completion
 dkms
 git
+github-cli
 gnome-keyring
 hyprland
 kitty
