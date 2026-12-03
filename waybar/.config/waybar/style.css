@@ -32,6 +32,7 @@ window#waybar {
 
 #window,
 #clock,
+#backlight,
 #pulseaudio,
 #network,
 #battery,
@@ -39,6 +40,11 @@ window#waybar {
     padding: 0 12px;
     margin: 4px 2px;
     border-radius: 8px;
+}
+
+#backlight,
+#pulseaudio {
+    min-width: 70px;
 }
 
 #clock {

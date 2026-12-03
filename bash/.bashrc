@@ -18,6 +18,13 @@ alias lw='run librewolf'
 alias hl='Hyprland'
 alias wb='run waybar'
 alias k='pkill'
+alias kwb='pkill waybar'
+alias kvs='pkill code-insiders'
+alias kvsc='pkill code-insiders'
+alias kagy='pkill antigravity'
+alias klw='pkill librewolf'
+alias khl='pkill Hyprland'
+alias sb='source ~/.bashrc'
 
 run() {
     if [[ "$1" == "--verbose" ]]; then
