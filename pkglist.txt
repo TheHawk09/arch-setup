@@ -3,6 +3,7 @@ antigravity
 base
 base-devel
 bash-completion
+brightnessctl
 dkms
 git
 github-cli
