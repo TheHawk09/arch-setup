@@ -21,6 +21,7 @@ nano
 neovim
 networkmanager
 noto-fonts
+papirus-icon-theme
 paru
 paru-debug
 pavucontrol
