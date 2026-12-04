@@ -15,6 +15,16 @@ alias top='btop'
 alias ff='fastfetch'
 alias grep='rg'
 alias find='fd'
+alias lg='lazygit'
+
+function y
+    set tmp (mktemp -t "yazi-cwd.XXXXXX")
+    yazi $argv --cwd-file="$tmp"
+    if set cwd (command cat -- "$tmp"); and [ -n "$cwd" ]; and [ "$cwd" != "$PWD" ]
+        builtin cd -- "$cwd"
+    end
+    rm -f -- "$tmp"
+end
 
 # Updates
 alias u='sudo pacman -Syu'

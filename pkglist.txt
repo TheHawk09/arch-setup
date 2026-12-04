@@ -10,6 +10,7 @@ bluez
 bluez-utils
 brightnessctl
 btop
+cava
 cliphist
 dkms
 espanso-wayland
@@ -31,6 +32,7 @@ hyprpolkitagent
 hyprsunset
 imv
 kitty
+lazygit
 librewolf
 linux
 linux-firmware
@@ -67,4 +69,5 @@ wl-clip-persist
 wl-clipboard
 xdg-desktop-portal-hyprland
 xdg-utils
+yazi
 zoxide

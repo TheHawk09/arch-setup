@@ -38,6 +38,8 @@ alias ll='eza --icons --git --time-style "+%Y-%m-%d %H:%M" -loAhb'
 alias top='btop'
 alias grep='rg'
 alias find='fd'
+alias y='yazi'
+alias lg='lazygit'
 eval "$(zoxide init bash)"
 alias cd='z'
 
