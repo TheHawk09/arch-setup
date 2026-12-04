@@ -956,6 +956,7 @@
         "vshlq",
         "vshrq",
         "vswhere",
+        "VTNR",
         "vudu",
         "Walkie",
         "walletnfcrel",

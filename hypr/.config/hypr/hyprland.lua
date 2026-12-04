@@ -55,6 +55,7 @@ local menu        = "pkill -x rofi || rofi -show drun"
 -- end)
 
 hl.on("hyprland.start", function ()
+  hl.exec_cmd("hyprlock")
   hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
   hl.exec_cmd("waybar")
   hl.exec_cmd("mako")
