@@ -20,6 +20,7 @@ alias ua='paru -Syu'
 
 # Reload fish config
 alias sf='source ~/.config/fish/config.fish'
+alias nuke='sudo rm -rf'
 
 # Detached launcher
 function run
