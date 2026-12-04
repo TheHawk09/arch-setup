@@ -4,7 +4,7 @@ configuration {
     icon-theme: "Papirus";
     display-drun: "❯";
     drun-display-format: "{name}";
-    font: "Orbitron 11";
+    font: "Orbitron, Twemoji 11";
     click-to-exit: true;
     hover-select: true;
     me-select-entry: "";

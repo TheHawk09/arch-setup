@@ -12,6 +12,7 @@ brightnessctl
 btop
 cliphist
 dkms
+espanso-wayland
 eza
 fastfetch
 fish
@@ -44,6 +45,7 @@ pavucontrol
 pipewire-pulse
 power-profiles-daemon
 rofi
+rofimoji
 rustup
 slurp
 starship
@@ -51,6 +53,7 @@ stow
 sudo
 thunar
 ttf-jetbrains-mono-nerd
+ttf-twemoji
 ufw
 visual-studio-code-insiders-bin
 waybar

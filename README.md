@@ -26,7 +26,7 @@ My complete Arch Linux + Hyprland setup — configs, packages, and system overri
 3. **Symlink configs with `stow`:**
    ```bash
    cd ~/arch-setup
-   stow bash fish gtk hypr kitty mako mime rofi starship vscode waybar
+   stow bash espanso fish gtk hypr kitty mako mime rofi starship vscode waybar
    ```
 
 4. **Restore `/etc/` files & enable services:**
@@ -47,3 +47,5 @@ My complete Arch Linux + Hyprland setup — configs, packages, and system overri
 - `Super + F` — Fullscreen
 - `Print` (`Fn + F11`) — Area screenshot
 - `Super + Shift + V` — Clipboard history (Rofi)
+- `Super + .` — Emoji picker (`rofimoji`)
+- `Super + N` — Toggle night light (`hyprsunset`)
