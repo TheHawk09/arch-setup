@@ -14,6 +14,7 @@ alias cls='clear'
 alias vs='run code-insiders'
 alias vsc='run code-insiders'
 alias agy='run antigravity'
+alias ag="run antigravity"
 alias lw='run librewolf'
 alias hl='Hyprland'
 alias wb='run waybar'
