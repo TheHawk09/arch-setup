@@ -9,8 +9,9 @@ alias '..'='cd ..'
 alias ls='ls -Alh'
 alias grep='grep --color=auto'
 alias n='nvim'
-alias c='clear'
-alias cls='clear'
+alias c="printf '\033[2J\033[3J\033[H'"
+alias cls="printf '\033[2J\033[3J\033[H'"
+alias clear="printf '\033[2J\033[3J\033[H'"
 alias vs='run code-insiders'
 alias vsc='run code-insiders'
 alias agy='run antigravity'
