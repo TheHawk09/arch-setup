@@ -10,6 +10,7 @@ bluez-utils
 brightnessctl
 cliphist
 dkms
+fastfetch
 git
 github-cli
 gnome-keyring
@@ -30,6 +31,7 @@ nano
 neovim
 networkmanager
 noto-fonts
+pacman-contrib
 papirus-icon-theme
 paru
 paru-debug
@@ -43,6 +45,7 @@ stow
 sudo
 thunar
 ttf-jetbrains-mono-nerd
+ufw
 visual-studio-code-insiders-bin
 waybar
 wl-clipboard

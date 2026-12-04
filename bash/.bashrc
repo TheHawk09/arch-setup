@@ -28,6 +28,7 @@ alias khl='pkill Hyprland'
 alias sb='source ~/.bashrc'
 alias u='sudo pacman -Syu'
 alias ua='paru -Syu'
+alias ff='fastfetch'
 
 run() {
     if [[ "$1" == "--verbose" ]]; then
