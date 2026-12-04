@@ -15,6 +15,10 @@ sudo cp -r "$REPO_DIR/etc/"* /etc/
 sudo sed -i "s/TheHawk/$USER/g" /etc/systemd/system/getty@tty1.service.d/autologin.conf /etc/pacman.d/hooks/pkglist.hook
 sudo locale-gen
 
+if ! grep -q "pam_fprintd.so" /etc/pam.d/sudo; then
+    sudo sed -i '1i auth       sufficient   pam_fprintd.so' /etc/pam.d/sudo
+fi
+
 echo "==> Enabling system & user services..."
 sudo systemctl enable --now bluetooth power-profiles-daemon ufw paccache.timer fstrim.timer
 sudo ufw enable

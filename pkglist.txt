@@ -16,6 +16,7 @@ espanso-wayland
 eza
 fastfetch
 fish
+fprintd
 git
 github-cli
 gnome-keyring
