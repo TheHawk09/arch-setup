@@ -1,0 +1,55 @@
+# Disable greeting
+set -g fish_greeting
+
+# Clear screen + scrollback
+alias c="printf '\033[2J\033[3J\033[H'"
+alias cls="printf '\033[2J\033[3J\033[H'"
+alias clear="printf '\033[2J\033[3J\033[H'"
+
+# Tools
+alias n='nvim'
+alias cat='bat'
+alias ls='eza --icons'
+alias ll='eza --icons --git --time-style "+%Y-%m-%d %H:%M" -loAhb'
+alias top='btop'
+alias ff='fastfetch'
+
+# Updates
+alias u='sudo pacman -Syu'
+alias ua='paru -Syu'
+
+# Reload fish config
+alias sf='source ~/.config/fish/config.fish'
+
+# Detached launcher
+function run
+    if test "$argv[1]" = "--verbose"
+        $argv[2..]
+    else if test "$argv[2]" = "--verbose"
+        $argv[1] $argv[3..]
+    else
+        setsid -f $argv >/dev/null 2>&1
+    end
+end
+
+# App aliases
+alias vs='run code-insiders'
+alias vsc='run code-insiders'
+alias agy='run antigravity'
+alias lw='run librewolf'
+alias hl='Hyprland'
+alias wb='run waybar'
+
+# Kill aliases
+alias k='pkill'
+alias kwb='pkill waybar'
+alias kvs='pkill code-insiders'
+alias kvsc='pkill code-insiders'
+alias kagy='pkill antigravity'
+alias klw='pkill librewolf'
+alias khl='pkill Hyprland'
+
+# Zoxide & Starship
+zoxide init fish | source
+alias cd='z'
+starship init fish | source

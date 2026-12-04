@@ -1,0 +1,59 @@
+add_newline = false
+
+palette = "custom"
+
+format = """
+[╭─](bold fg:primary)[](fg:primary)$username[](bg:secondary fg:primary)$hostname[](bg:primary fg:secondary)$directory[](fg:primary)$git_branch$git_status$fill$cmd_duration[](fg:secondary)$shell[](bg:secondary fg:primary)$time[](fg:primary)
+[╰─\\[](bold fg:primary)$character[\\]─](bold fg:primary)[λ](fg:lambda) """
+
+[palettes.custom]
+primary = "#89b4fa"
+secondary = "#74c7ec"
+lambda = "#cba6f7"
+success = "#a6e3a1"
+error = "#f38ba8"
+
+[username]
+format = "[$user ](bg:primary fg:black)"
+show_always = true
+style_user = "bg:primary fg:black"
+
+[hostname]
+format = "[ $hostname ](bg:secondary fg:black)"
+ssh_only = false
+
+[directory]
+format = "[ $path](bg:primary fg:black)"
+truncation_length = 3
+truncate_to_repo = true
+
+[git_branch]
+format = "[  $branch ](bold fg:lambda)"
+
+[git_status]
+format = "[$all_status$ahead_behind](bold fg:error)"
+
+[cmd_duration]
+min_time = 1000
+format = "[ 󱎫 $duration ](bold fg:secondary)"
+
+[fill]
+symbol = "─"
+style = "bold fg:primary"
+
+[shell]
+format = "[$indicator ](bg:secondary fg:black)"
+bash_indicator = "bash"
+zsh_indicator = "zsh"
+fish_indicator = "fish"
+disabled = false
+
+[time]
+format = "[ $time](bg:primary fg:black)"
+time_format = "%H:%M"
+disabled = false
+
+[character]
+success_symbol = "[✓](fg:success)"
+error_symbol = "[✗](fg:error)"
+format = "$symbol"

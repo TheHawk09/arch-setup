@@ -8,7 +8,7 @@ My complete Arch Linux + Hyprland setup — configs, packages, and system overri
 - **Launcher / Power / Clipboard:** Rofi (`rofi-wayland`) + `cliphist`
 - **Notifications:** Mako
 - **Lock / Idle:** `hyprlock` + `hypridle`
-- **Terminal:** Kitty (`JetBrainsMono Nerd Font`)
+- **Terminal & Shell:** Kitty (`JetBrainsMono Nerd Font`) + Fish + Starship
 - **Theme:** `Orbitron` + `#89b4fa` + frosted glass blur (`Papirus-Dark` icons)
 
 ## Fresh Install Restore
@@ -26,7 +26,7 @@ My complete Arch Linux + Hyprland setup — configs, packages, and system overri
 3. **Symlink configs with `stow`:**
    ```bash
    cd ~/arch-setup
-   stow bash fuzzel gtk hypr kitty mako mime rofi vscode waybar 2>/dev/null || stow bash gtk hypr kitty mako mime rofi vscode waybar
+   stow bash fish gtk hypr kitty mako mime rofi starship vscode waybar
    ```
 
 4. **Restore `/etc/` files & enable services:**
