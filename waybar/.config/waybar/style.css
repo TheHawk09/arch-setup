@@ -35,16 +35,18 @@ window#waybar {
 #backlight,
 #pulseaudio,
 #network,
+#bluetooth,
+#power-profiles-daemon,
 #battery,
 #tray {
-    padding: 0 12px;
-    margin: 4px 2px;
+    padding: 0 7px;
+    margin: 4px 1px;
     border-radius: 8px;
 }
 
 #backlight,
 #pulseaudio {
-    min-width: 70px;
+    min-width: 58px;
 }
 
 #clock {

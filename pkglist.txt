@@ -4,6 +4,9 @@ awww
 base
 base-devel
 bash-completion
+blueman
+bluez
+bluez-utils
 brightnessctl
 cliphist
 dkms
@@ -30,6 +33,7 @@ paru
 paru-debug
 pavucontrol
 pipewire-pulse
+power-profiles-daemon
 rofi
 rustup
 slurp
