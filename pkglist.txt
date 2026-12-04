@@ -50,6 +50,7 @@ paru-debug
 pavucontrol
 pipewire-pulse
 power-profiles-daemon
+reflector
 ripgrep
 rofi
 rofimoji
