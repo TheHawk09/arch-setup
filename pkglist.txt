@@ -4,12 +4,15 @@ awww
 base
 base-devel
 bash-completion
+bat
 blueman
 bluez
 bluez-utils
 brightnessctl
+btop
 cliphist
 dkms
+eza
 fastfetch
 git
 github-cli
@@ -18,6 +21,7 @@ grim
 hypridle
 hyprland
 hyprlock
+hyprpicker
 hyprpolkitagent
 hyprsunset
 kitty
@@ -50,3 +54,4 @@ visual-studio-code-insiders-bin
 waybar
 wl-clipboard
 xdg-utils
+zoxide

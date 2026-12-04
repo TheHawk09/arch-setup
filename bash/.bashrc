@@ -29,6 +29,12 @@ alias sb='source ~/.bashrc'
 alias u='sudo pacman -Syu'
 alias ua='paru -Syu'
 alias ff='fastfetch'
+alias cat='bat'
+alias ls='eza --icons'
+alias ll='eza --icons --git --time-style "+%Y-%m-%d %H:%M" -loAhb'
+alias top='btop'
+eval "$(zoxide init bash)"
+alias cd='z'
 
 run() {
     if [[ "$1" == "--verbose" ]]; then
