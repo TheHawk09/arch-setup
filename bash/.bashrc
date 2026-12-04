@@ -26,6 +26,8 @@ alias kagy='pkill antigravity'
 alias klw='pkill librewolf'
 alias khl='pkill Hyprland'
 alias sb='source ~/.bashrc'
+alias u='sudo pacman -Syu'
+alias ua='paru -Syu'
 
 run() {
     if [[ "$1" == "--verbose" ]]; then

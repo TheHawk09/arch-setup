@@ -17,6 +17,8 @@ grim
 hypridle
 hyprland
 hyprlock
+hyprpolkitagent
+hyprsunset
 kitty
 librewolf
 linux
