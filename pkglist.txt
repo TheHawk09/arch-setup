@@ -11,7 +11,9 @@ git
 github-cli
 gnome-keyring
 grim
+hypridle
 hyprland
+hyprlock
 kitty
 librewolf
 linux
