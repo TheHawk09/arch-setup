@@ -5,6 +5,7 @@ base
 base-devel
 bash-completion
 brightnessctl
+cliphist
 dkms
 git
 github-cli
@@ -32,7 +33,9 @@ rustup
 slurp
 stow
 sudo
+thunar
 ttf-jetbrains-mono-nerd
 visual-studio-code-insiders-bin
 waybar
+wl-clipboard
 xdg-utils
