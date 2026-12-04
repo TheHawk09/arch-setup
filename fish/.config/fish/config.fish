@@ -13,6 +13,8 @@ alias ls='eza --icons'
 alias ll='eza --icons --git --time-style "+%Y-%m-%d %H:%M" -loAhb'
 alias top='btop'
 alias ff='fastfetch'
+alias grep='rg'
+alias find='fd'
 
 # Updates
 alias u='sudo pacman -Syu'
@@ -54,4 +56,5 @@ alias khl='pkill Hyprland'
 # Zoxide & Starship
 zoxide init fish | source
 alias cd='z'
+fzf --fish | source
 starship init fish | source

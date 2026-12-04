@@ -15,8 +15,10 @@ dkms
 espanso-wayland
 eza
 fastfetch
+fd
 fish
 fprintd
+fzf
 git
 github-cli
 gnome-keyring
@@ -27,6 +29,7 @@ hyprlock
 hyprpicker
 hyprpolkitagent
 hyprsunset
+imv
 kitty
 librewolf
 linux
@@ -45,6 +48,7 @@ paru-debug
 pavucontrol
 pipewire-pulse
 power-profiles-daemon
+ripgrep
 rofi
 rofimoji
 rustup
@@ -52,12 +56,15 @@ slurp
 starship
 stow
 sudo
+tealdeer
 thunar
 ttf-jetbrains-mono-nerd
 ttf-twemoji
 ufw
 visual-studio-code-insiders-bin
 waybar
+wl-clip-persist
 wl-clipboard
+xdg-desktop-portal-hyprland
 xdg-utils
 zoxide

@@ -36,6 +36,8 @@ alias cat='bat'
 alias ls='eza --icons'
 alias ll='eza --icons --git --time-style "+%Y-%m-%d %H:%M" -loAhb'
 alias top='btop'
+alias grep='rg'
+alias find='fd'
 eval "$(zoxide init bash)"
 alias cd='z'
 
