@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -e
+
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+echo "==> Installing packages from pkglist.txt..."
+paru -S --needed - < "$REPO_DIR/pkglist.txt"
+
+echo "==> Stowing dotfiles..."
+cd "$REPO_DIR"
+stow bash espanso fish gtk hypr kitty mako mime rofi starship vscode waybar
+
+echo "==> Restoring /etc/ configs and generating locales..."
+sudo cp -r "$REPO_DIR/etc/"* /etc/
+sudo sed -i "s/TheHawk/$USER/g" /etc/systemd/system/getty@tty1.service.d/autologin.conf /etc/pacman.d/hooks/pkglist.hook
+sudo locale-gen
+
+echo "==> Enabling system & user services..."
+sudo systemctl enable --now bluetooth power-profiles-daemon ufw paccache.timer fstrim.timer
+sudo ufw enable
+systemctl --user enable --now pipewire pipewire-pulse wireplumber hyprpolkitagent espanso
+
+echo "==> Refreshing font cache..."
+fc-cache -fv
+
+echo "Done! Reboot to apply everything cleanly."
