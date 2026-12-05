@@ -11,6 +11,7 @@
     "terminal.integrated.enablePersistentSessions": false,
     "terminal.external.linuxExec": "kitty",
     "terminal.integrated.defaultProfile.linux": "fish",
+    "terminal.integrated.fontFamily": "JetBrainsMono Nerd Font",
     "files.trimFinalNewlines": true,
     "files.insertFinalNewline": false,
     "files.trimTrailingWhitespace": true,
