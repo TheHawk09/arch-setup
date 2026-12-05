@@ -1,0 +1,101 @@
+/**
+ * @name arch-setup
+ * @description Translucence customized for TheHawk's Arch + Hyprland (#89b4fa + Orbitron)
+ * @author TheHawk09
+ * @version 1.0.0
+ */
+
+@import url("https://capnkitten.github.io/BetterDiscord/Themes/Translucence/css/source.css");
+
+:root {
+    /* Palette */
+    --arch-bg: #1e1e2e59;
+    --arch-bg-alt: #18182559;
+    --arch-surface: #31324459;
+    --arch-surface-hover: #3132448c;
+    --arch-surface-msg: #3132444d;
+    --arch-popout: #181825d9;
+    --arch-accent: #89b4fa;
+    --arch-accent-border: #89b4fa59;
+    --arch-accent-border-soft: #89b4fa1f;
+    --arch-accent-border-hover: #89b4fa99;
+    --arch-text-dark: #1e1e2e;
+
+    /* Translucence */
+    --app-bg: transparent;
+    --app-blur: 10px;
+    --app-margin: 10px;
+    --app-radius: 12px;
+
+    --accent-hue: 217;
+    --accent-saturation: 92%;
+    --accent-lightness: 76%;
+    --accent-opacity: 1;
+    --accent-text-color: var(--arch-text-dark);
+
+    --sidebar-color: var(--arch-bg-alt);
+    --main-content-color: var(--arch-bg);
+    --message-color: var(--arch-surface-msg);
+    --message-color-hover: var(--arch-surface-hover);
+    --message-radius: 10px;
+
+    --textarea-color: 49, 50, 68;
+    --textarea-alpha: 0.55;
+    --textarea-radius: 12px;
+
+    --popout-color: var(--arch-popout);
+    --popout-radius: 12px;
+
+    --app-font: "Orbitron", "JetBrainsMono Nerd Font", sans-serif;
+}
+
+/* Clean search boxes & inputs */
+[class*="searchBar_"] {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+[class*="searchBar_"] [class*="searchBarComponent_"],
+[class*="searchBar_"] [class*="inner_"] {
+    background-color: var(--arch-surface) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--arch-accent-border) !important;
+    border-radius: 8px !important;
+    box-shadow: none !important;
+}
+
+[class*="searchBar_"] [class*="searchBarComponent_"]:hover,
+[class*="searchBar_"] [class*="inner_"]:hover {
+    background-color: var(--arch-surface-hover) !important;
+    border-color: var(--arch-accent-border-hover) !important;
+}
+
+/* Bottom-left user/media panel */
+[class*="panels_"],
+#vc-spotify-player {
+    background-color: var(--arch-bg-alt) !important;
+    backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--arch-accent-border-soft) !important;
+    border-radius: 12px !important;
+    margin: 6px !important;
+}
+
+#vc-spotify-player {
+    margin: 0 !important;
+    border: none !important;
+}
+
+/* Thin #89b4fa scrollbars */
+::-webkit-scrollbar {
+    width: 6px !important;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--arch-accent-border) !important;
+    border-radius: 999px !important;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--arch-accent-border-hover) !important;
+}
