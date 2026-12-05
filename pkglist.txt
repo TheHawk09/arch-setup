@@ -51,6 +51,8 @@ nano
 neovim
 networkmanager
 noto-fonts
+noto-fonts-cjk
+noto-fonts-extra
 pacman-contrib
 papirus-icon-theme
 paru
