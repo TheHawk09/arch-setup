@@ -8,7 +8,7 @@ format = """
 
 [palettes.custom]
 primary = "#7c3aed"
-secondary = "#74c7ec"
+secondary = "#5b21b6"
 lambda = "#7c3aed"
 success = "#a6e3a1"
 error = "#f38ba8"
