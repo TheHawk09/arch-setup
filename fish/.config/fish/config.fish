@@ -63,6 +63,7 @@ alias kvsc='pkill code-insiders'
 alias kagy='pkill antigravity'
 alias klw='pkill librewolf'
 alias khl='pkill Hyprland'
+alias kdc='pkill -9 vesktop'
 
 # Zoxide & Starship
 zoxide init fish | source
