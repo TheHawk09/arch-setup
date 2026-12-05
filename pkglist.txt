@@ -5,6 +5,7 @@ base
 base-devel
 bash-completion
 bat
+bibata-cursor-theme
 blueman
 bluez
 bluez-utils
