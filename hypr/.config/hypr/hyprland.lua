@@ -295,7 +295,7 @@ hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit"))    -- dwindle only
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
-hl.bind(mainMod .. " + CTRL + C", hl.dsp.exec_cmd("hyprctl dispatch forcekillactive"))
+hl.bind(mainMod .. " + CTRL + C", hl.dsp.window.kill())
 hl.bind("Print",                  hl.dsp.exec_cmd([[sh -c 'pkill -x slurp || (mkdir -p ~/Pictures/Screenshots && grim -g "$(slurp)" ~/Pictures/Screenshots/$(date +%Y-%m-%d_%H-%M-%S).png)']]))
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("pkill -x hyprpicker || hyprpicker -a"))
 hl.bind(mainMod .. " + period",    hl.dsp.exec_cmd([[pkill -x rofi || rofimoji --action copy --selector-args="-theme-str 'element-icon { enabled: false; }'"]]))
