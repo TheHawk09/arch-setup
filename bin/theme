@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+set -e
+
+REPO="$HOME/arch-setup"
+OUT="$HOME/.cache/theme"
+STATE="$OUT/current"
+
+declare -A HEX=(
+    [blue]="89b4fa"
+    [purple]="7c3aed"
+    [pink]="f5c2e7"
+    [red]="f38ba8"
+    [green]="a6e3a1"
+    [cyan]="74c7ec"
+    [peach]="fab387"
+)
+
+declare -A RGB=(
+    [blue]="137, 180, 250"
+    [purple]="124, 58, 237"
+    [pink]="245, 194, 231"
+    [red]="243, 139, 168"
+    [green]="166, 227, 161"
+    [cyan]="116, 199, 236"
+    [peach]="250, 179, 135"
+)
+
+TARGET="${1,,}"
+if [[ -z "$TARGET" || -z "${HEX[$TARGET]}" ]]; then
+    echo "Usage: theme <blue|purple|pink|red|green|cyan|peach>"
+    exit 1
+fi
+
+H="${HEX[$TARGET]}"
+R="${RGB[$TARGET]}"
+mkdir -p "$OUT"
+echo "$TARGET" > "$STATE"
+
+# 1. Waybar
+cat > "$OUT/colors.css" << EOF
+@define-color accent #$H;
+@define-color accent-soft rgba($R, 0.25);
+EOF
+
+# 2. Rofi
+cat > "$OUT/colors.rasi" << EOF
+* {
+    accent: #$H;
+}
+EOF
+
+# 3. Kitty
+cat > "$OUT/colors.conf" << EOF
+active_tab_background #$H
+EOF
+
+# 4. Hyprland (Lua)
+cat > "$OUT/colors.lua" << EOF
+return {
+    accent_rgba = "rgba(${H}ff)",
+}
+EOF
+
+# 5. Vesktop
+cat > "$OUT/vesktop.css" << EOF
+:root {
+    --arch-accent: #$H;
+    --arch-accent-border: #${H}59;
+    --arch-accent-border-soft: #${H}1f;
+    --arch-accent-border-hover: #${H}99;
+}
+EOF
+
+# 6. Mako, Starship, Hyprlock (generated from stowed templates)
+sed "s/#7c3aed/#$H/gI; s/#89b4fa/#$H/gI" "$REPO/mako/.config/mako/config" > "$OUT/mako.conf"
+sed "s/#7c3aed/#$H/gI; s/#89b4fa/#$H/gI" "$REPO/starship/.config/starship.toml" > "$OUT/starship.toml"
+sed "s/7c3aed/$H/gI; s/89b4fa/$H/gI" "$REPO/hypr/.config/hypr/hyprlock.conf" > "$OUT/hyprlock.conf"
+
+# Reload live apps
+hyprctl reload >/dev/null 2>&1 || true
+pkill -x mako 2>/dev/null || true
+setsid -f mako -c "$OUT/mako.conf" >/dev/null 2>&1
+pkill -x waybar 2>/dev/null || true
+setsid -f waybar >/dev/null 2>&1
+pkill -SIGUSR1 kitty 2>/dev/null || true
+
+echo "Theme switched to $TARGET (#$H)!"

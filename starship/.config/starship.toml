@@ -7,9 +7,9 @@ format = """
 [╰─\\[](bold fg:primary)$character[\\]─](bold fg:primary)[λ](fg:lambda) """
 
 [palettes.custom]
-primary = "#89b4fa"
+primary = "#7c3aed"
 secondary = "#74c7ec"
-lambda = "#cba6f7"
+lambda = "#7c3aed"
 success = "#a6e3a1"
 error = "#f38ba8"
 

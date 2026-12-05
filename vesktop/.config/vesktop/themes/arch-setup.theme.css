@@ -1,6 +1,6 @@
 /**
  * @name arch-setup
- * @description Translucence customized for TheHawk's Arch + Hyprland (#89b4fa + Orbitron)
+ * @description Translucence customized for TheHawk's Arch + Hyprland (#7c3aed + Orbitron)
  * @author TheHawk09
  * @version 1.0.0
  */
@@ -15,10 +15,10 @@
     --arch-surface-hover: #3132448c;
     --arch-surface-msg: #3132444d;
     --arch-popout: #181825d9;
-    --arch-accent: #89b4fa;
-    --arch-accent-border: #89b4fa59;
-    --arch-accent-border-soft: #89b4fa1f;
-    --arch-accent-border-hover: #89b4fa99;
+    --arch-accent: #7c3aed;
+    --arch-accent-border: #7c3aed59;
+    --arch-accent-border-soft: #7c3aed1f;
+    --arch-accent-border-hover: #7c3aed99;
     --arch-text-dark: #1e1e2e;
 
     /* Translucence */
@@ -87,7 +87,7 @@
     border: none !important;
 }
 
-/* Thin #89b4fa scrollbars */
+/* Thin #7c3aed scrollbars */
 ::-webkit-scrollbar {
     width: 6px !important;
 }

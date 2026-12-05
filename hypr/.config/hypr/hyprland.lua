@@ -56,10 +56,10 @@ local menu        = "pkill -x rofi || rofi -show drun"
 
 hl.on("hyprland.start", function ()
   hl.exec_cmd("hyprctl setcursor Bibata-Modern-Classic 24")
-  hl.exec_cmd("hyprlock")
+  hl.exec_cmd("hyprlock -c ~/.cache/theme/hyprlock.conf")
   hl.exec_cmd("gnome-keyring-daemon --start --components=secrets")
   hl.exec_cmd("waybar")
-  hl.exec_cmd("mako")
+  hl.exec_cmd("mako -c ~/.cache/theme/mako.conf")
   hl.exec_cmd("swww-daemon")
   hl.exec_cmd("wl-paste --type text --watch cliphist store")
   hl.exec_cmd("wl-paste --type image --watch cliphist store")
@@ -111,7 +111,7 @@ hl.config({
         border_size = 2,
 
         col = {
-            active_border   = "rgba(89b4faff)",
+            active_border   = (pcall(dofile, os.getenv("HOME") .. "/.cache/theme/colors.lua") and dofile(os.getenv("HOME") .. "/.cache/theme/colors.lua").accent_rgba) or "rgba(7c3aedff)",
             inactive_border = "rgba(313244aa)",
         },
 
@@ -300,7 +300,7 @@ hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("pkill -x hyprpicker || hyprp
 hl.bind(mainMod .. " + period",    hl.dsp.exec_cmd([[pkill -x rofi || rofimoji --action copy --selector-args="-theme-str 'element-icon { enabled: false; }'"]]))
 hl.bind(mainMod .. " + N",         hl.dsp.exec_cmd("pkill -x hyprsunset || hyprsunset -t 4500"))
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("pkill -x rofi || cliphist list | rofi -dmenu | cliphist decode | wl-copy"))
-hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd("hyprlock"))
+hl.bind(mainMod .. " + L",         hl.dsp.exec_cmd("hyprlock -c ~/.cache/theme/hyprlock.conf"))
 hl.bind(mainMod .. " + X",         hl.dsp.exec_cmd([[sh -c 'pkill -x rofi || { choice=$(printf "Shutdown\0icon\x1fsystem-shutdown\nReboot\0icon\x1fsystem-reboot\nLock\0icon\x1fsystem-lock-screen\nSleep\0icon\x1fsystem-suspend" | rofi -dmenu -p "Power"); case "$choice" in Shutdown) systemctl poweroff ;; Reboot) systemctl reboot ;; Lock) hyprlock ;; Sleep) systemctl suspend ;; esac; }']]))
 
 -- Laptop Fn keys (volume & brightness)
@@ -314,6 +314,7 @@ hl.bind("XF86AudioPrev",        hl.dsp.exec_cmd("playerctl previous"))
 hl.layer_rule({ match = { namespace = "rofi" }, blur = true, ignore_alpha = 0.2 })
 hl.layer_rule({ match = { namespace = "waybar" }, blur = true, ignore_alpha = 0.2 })
 hl.layer_rule({ match = { namespace = "notifications" }, blur = true, ignore_alpha = 0.2 })
+hl.window_rule({ match = { class = "code-insiders" }, opacity = 0.88 })
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left",  hl.dsp.focus({ direction = "left" }))

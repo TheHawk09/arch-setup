@@ -27,4 +27,7 @@ systemctl --user enable --now pipewire pipewire-pulse wireplumber hyprpolkitagen
 echo "==> Refreshing font cache..."
 fc-cache -fv
 
+echo "==> Applying default purple theme..."
+"$REPO_DIR/bin/theme" purple
+
 echo "Done! Reboot to apply everything cleanly."

@@ -1,3 +1,13 @@
+@import "/home/TheHawk/.cache/theme/colors.css";
+
+@define-color bg #1e1e2e8c;
+@define-color surface #31324499;
+@define-color surface-dark #313244cc;
+@define-color tooltip-bg #1e1e2ecc;
+@define-color fg #cdd6f4;
+@define-color warning #f9e2af;
+@define-color critical #f38ba8;
+
 * {
     font-family: "Orbitron", "JetBrainsMono Nerd Font", sans-serif;
     font-size: 12px;
@@ -7,27 +17,27 @@
 }
 
 window#waybar {
-    background: rgba(30, 30, 46, 0.55);
-    border: 2px solid #89b4fa;
+    background: @bg;
+    border: 2px solid @accent;
     border-radius: 12px;
-    color: #cdd6f4;
+    color: @fg;
 }
 
 #workspaces button {
     padding: 0 8px;
     margin: 4px 2px;
     border-radius: 8px;
-    color: #cdd6f4;
+    color: @fg;
     background: transparent;
 }
 
 #workspaces button.active {
-    background: rgba(137, 180, 250, 0.25);
-    color: #89b4fa;
+    background: @accent-soft;
+    color: @accent;
 }
 
 #workspaces button:hover {
-    background: rgba(49, 50, 68, 0.6);
+    background: @surface;
 }
 
 #window,
@@ -50,16 +60,16 @@ window#waybar {
 }
 
 #clock {
-    color: #89b4fa;
+    color: @accent;
     font-weight: bold;
 }
 
 #battery.warning {
-    color: #f9e2af;
+    color: @warning;
 }
 
 #battery.critical {
-    color: #f38ba8;
+    color: @critical;
 }
 
 #backlight-slider slider,
@@ -77,7 +87,7 @@ window#waybar {
     min-height: 6px;
     min-width: 70px;
     border-radius: 999px;
-    background: rgba(49, 50, 68, 0.8);
+    background: @surface-dark;
     transition: all 0.15s ease;
 }
 
@@ -90,14 +100,14 @@ window#waybar {
 #pulseaudio-slider highlight {
     min-width: 6px;
     border-radius: 999px;
-    background: #89b4fa;
+    background: @accent;
 }
 
 tooltip {
-    background: rgba(30, 30, 46, 0.8);
-    border: 2px solid #89b4fa;
+    background: @tooltip-bg;
+    border: 2px solid @accent;
     border-radius: 10px;
-    color: #cdd6f4;
+    color: @fg;
 }
 
 tooltip label {

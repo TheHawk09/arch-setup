@@ -1,5 +1,6 @@
 # Disable greeting
 set -g fish_greeting
+fish_add_path ~/arch-setup/bin
 
 # Clear screen + scrollback
 alias c="printf '\033[2J\033[3J\033[H'"
@@ -67,4 +68,5 @@ alias khl='pkill Hyprland'
 zoxide init fish | source
 alias cd='z'
 fzf --fish | source
+set -gx STARSHIP_CONFIG ~/.cache/theme/starship.toml
 starship init fish | source
