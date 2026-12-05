@@ -26,6 +26,7 @@ cd ~/arch-setup
 - `Super + L` — Lock screen (`hyprlock`)
 - `Super + E` — File manager (`thunar`)
 - `Super + F` — Fullscreen
+- `Super + Ctrl + C` — Force-kill focused window
 - `Print` (`Fn + F11`) — Area screenshot
 - `Super + Shift + V` — Clipboard history (Rofi)
 - `Super + .` — Emoji picker (`rofimoji`)
