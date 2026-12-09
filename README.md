@@ -21,6 +21,7 @@ cd ~/arch-setup
 
 ## Keybinds
 - `Super + Q` — Kitty terminal
+- `Super + B` — Browser (`librewolf`)
 - `Super + R` — App launcher (Rofi)
 - `Super + X` — Power menu (Rofi)
 - `Super + L` — Lock screen (`hyprlock`)
