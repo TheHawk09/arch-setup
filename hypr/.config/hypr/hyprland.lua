@@ -316,6 +316,7 @@ hl.bind("XF86AudioPrev",        hl.dsp.exec_cmd("playerctl previous"))
 hl.layer_rule({ match = { namespace = "rofi" }, blur = true, ignore_alpha = 0.2 })
 hl.layer_rule({ match = { namespace = "waybar" }, blur = true, ignore_alpha = 0.2 })
 hl.layer_rule({ match = { namespace = "notifications" }, blur = true, ignore_alpha = 0.2 })
+hl.layer_rule({ match = { namespace = "quickshell" }, blur = true, ignore_alpha = 0.2 })
 hl.window_rule({ match = { class = "com.microsoft.VSCodeInsiders" }, opacity = 0.7 })
 hl.window_rule({ match = { class = "antigravity" }, opacity = 0.7 })
 

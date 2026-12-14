@@ -35,6 +35,7 @@ hyprlock
 hyprpicker
 hyprpolkitagent
 hyprsunset
+icoutils
 imv
 kitty
 lazygit
@@ -60,6 +61,7 @@ paru-debug
 pavucontrol
 pipewire-pulse
 power-profiles-daemon
+quickshell
 reflector
 ripgrep
 rofi

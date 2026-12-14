@@ -64,6 +64,8 @@ alias kagy='pkill antigravity'
 alias klw='pkill librewolf'
 alias khl='pkill Hyprland'
 alias kdc='pkill -9 vesktop'
+alias win='pkill -x waybar; run quickshell'
+alias linux='pkill -x quickshell; run waybar'
 
 # Zoxide & Starship
 zoxide init fish | source
