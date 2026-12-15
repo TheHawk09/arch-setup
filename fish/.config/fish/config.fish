@@ -2,6 +2,13 @@
 set -g fish_greeting
 fish_add_path ~/arch-setup/bin
 
+# Auto-start Hyprland on TTY1 login
+if status is-login
+    if not set -q WAYLAND_DISPLAY; and test "$XDG_VTNR" = "1"
+        exec Hyprland
+    end
+end
+
 # Clear screen + scrollback
 alias c="printf '\033[2J\033[3J\033[H'"
 alias cls="printf '\033[2J\033[3J\033[H'"
