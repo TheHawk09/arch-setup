@@ -7,14 +7,18 @@ QtObject {
     id: sys
 
     property string activePopup: "" // "", "start", "search", "quick", "calendar", "tray", "context"
+    property string _returnPopup: ""
 
     // Shared right-click ContextMenu state
     property var ctxMenuItems: []
     property int ctxMenuX: 200
+    property int ctxMenuY: -1
 
-    function openContextMenu(xPos, items) {
+    function openContextMenu(xPos, items, yPos) {
+        if (activePopup !== "context") _returnPopup = activePopup
         ctxMenuItems = items || []
         ctxMenuX = Math.round(xPos)
+        ctxMenuY = (yPos !== undefined && yPos !== null) ? Math.round(yPos) : -1
         activePopup = "context"
     }
 
@@ -56,13 +60,68 @@ QtObject {
     property string activeClass: ""
     property string activeAddress: ""
 
-    readonly property var pinnedApps: [
+    readonly property var defaultPinnedApps: [
         { name: "File Explorer", icon: Qt.resolvedUrl("assets/explorer.png"), cmd: "thunar", match: "thunar" },
         { name: "Terminal",      icon: Quickshell.iconPath("kitty", "utilities-terminal"), cmd: "kitty", match: "kitty" },
         { name: "LibreWolf",     icon: Quickshell.iconPath("librewolf", "web-browser"), cmd: "librewolf", match: "librewolf" },
         { name: "VS Code",       icon: Quickshell.iconPath("vscode-insiders", Quickshell.iconPath("vscode", "text-editor")), cmd: "code-insiders", match: "VSCodeInsiders" },
         { name: "Vesktop",       icon: Qt.resolvedUrl("file:///usr/share/icons/hicolor/scalable/apps/vesktop.svg"), cmd: "vesktop", match: "vesktop" }
     ]
+
+    property var pinnedApps: defaultPinnedApps
+
+    property Process loadTaskbarPinsProc: Process {
+        command: ["sh", "-c", "cat ~/.cache/quickshell-taskbar-pins.json 2>/dev/null || true"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var raw = text.trim()
+                if (raw !== "") {
+                    try {
+                        var parsed = JSON.parse(raw)
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            sys.pinnedApps = parsed
+                        }
+                    } catch (e) {}
+                }
+            }
+        }
+    }
+
+    function saveTaskbarPins() {
+        var json = JSON.stringify(pinnedApps)
+        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" > ~/.cache/quickshell-taskbar-pins.json", "sh", json])
+    }
+
+    function isTaskbarPinned(matchStr) {
+        var m = (matchStr || "").toLowerCase()
+        if (m === "") return false
+        for (var i = 0; i < pinnedApps.length; i++) {
+            if ((pinnedApps[i].match || "").toLowerCase() === m) return true
+        }
+        return false
+    }
+
+    function pinTaskbarApp(name, iconUrl, cmdStr, matchStr) {
+        var m = (matchStr || "").toLowerCase()
+        for (var i = 0; i < pinnedApps.length; i++) {
+            if ((pinnedApps[i].match || "").toLowerCase() === m) return
+        }
+        var next = pinnedApps.slice(0)
+        next.push({ name: name, icon: iconUrl, cmd: cmdStr || m, match: matchStr })
+        pinnedApps = next
+        saveTaskbarPins()
+    }
+
+    function unpinTaskbarApp(matchStr) {
+        var m = (matchStr || "").toLowerCase()
+        var next = []
+        for (var i = 0; i < pinnedApps.length; i++) {
+            if ((pinnedApps[i].match || "").toLowerCase() !== m) next.push(pinnedApps[i])
+        }
+        pinnedApps = next
+        saveTaskbarPins()
+    }
 
     function togglePopup(name) {
         if (activePopup === name) {

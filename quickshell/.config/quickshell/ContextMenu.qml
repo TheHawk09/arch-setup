@@ -8,11 +8,15 @@ PanelWindow {
 
     visible: sys.activePopup === "context" && sys.ctxMenuItems.length > 0
     anchors {
-        bottom: true
+        top: true
         left: true
     }
-    margins.bottom: sys.s(48) + 8
-    margins.left: Math.max(8, Math.min(Screen.width - implicitWidth - 8, sys.ctxMenuX - Math.round(implicitWidth / 2)))
+    margins.top: sys.ctxMenuY >= 0
+                 ? Math.max(8, Math.min(Screen.height - implicitHeight - 8, sys.ctxMenuY))
+                 : Math.max(8, Screen.height - sys.s(48) - implicitHeight - 8)
+    margins.left: sys.ctxMenuY >= 0
+                  ? Math.max(8, Math.min(Screen.width - implicitWidth - 8, sys.ctxMenuX))
+                  : Math.max(8, Math.min(Screen.width - implicitWidth - 8, sys.ctxMenuX - Math.round(implicitWidth / 2)))
     implicitWidth: 210
     implicitHeight: menuCol.implicitHeight + 12
     focusable: true

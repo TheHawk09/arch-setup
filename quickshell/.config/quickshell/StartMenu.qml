@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Widgets
+import Quickshell.Io
 import QtQuick
 import QtQuick.Layouts
 
@@ -8,7 +9,7 @@ PanelWindow {
     id: win
     required property var sys
 
-    visible: sys.activePopup === "start"
+    visible: sys.activePopup === "start" || (sys.activePopup === "context" && sys._returnPopup === "start")
     anchors {
         bottom: true
     }
@@ -21,7 +22,8 @@ PanelWindow {
     color: "transparent"
 
     property string query: ""
-    property string viewMode: "category" // "category" or "grid"
+    property string viewMode: "category" // "category", "grid", or "list"
+    property bool viewDropdownOpen: false
     property string selectedCategory: ""
     property bool powerMenuOpen: false
 
@@ -30,12 +32,13 @@ PanelWindow {
             query = ""
             selectedCategory = ""
             powerMenuOpen = false
+            viewDropdownOpen = false
             searchInput.forceActiveFocus()
             openAnim.restart()
         }
     }
 
-    readonly property var pinnedList: [
+    readonly property var defaultPinnedList: [
         { name: "File Explorer",  icon: Qt.resolvedUrl("assets/explorer.png"), cmd: "thunar" },
         { name: "Terminal",       icon: Quickshell.iconPath("kitty", "utilities-terminal"), cmd: "kitty" },
         { name: "LibreWolf",      icon: Quickshell.iconPath("librewolf", "web-browser"), cmd: "librewolf" },
@@ -47,6 +50,58 @@ PanelWindow {
         { name: "System Monitor", icon: Quickshell.iconPath("btop", "utilities-system-monitor"), cmd: "kitty -e btop" },
         { name: "Image Viewer",   icon: Qt.resolvedUrl("file:///usr/share/icons/Papirus/48x48/apps/multimedia-photo-viewer.svg"), cmd: "imv" }
     ]
+
+    property var pinnedList: defaultPinnedList
+
+    Process {
+        id: loadPinsProc
+        command: ["sh", "-c", "cat ~/.cache/quickshell-start-pins.json 2>/dev/null || true"]
+        running: true
+        stdout: StdioCollector {
+            onStreamFinished: {
+                var raw = text.trim()
+                if (raw !== "") {
+                    try {
+                        var parsed = JSON.parse(raw)
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            win.pinnedList = parsed
+                        }
+                    } catch (e) {}
+                }
+            }
+        }
+    }
+
+    function savePins() {
+        var json = JSON.stringify(pinnedList)
+        Quickshell.execDetached(["sh", "-c", "printf '%s' \"$1\" > ~/.cache/quickshell-start-pins.json", "sh", json])
+    }
+
+    function isPinned(name) {
+        var n = (name || "").toLowerCase()
+        for (var i = 0; i < pinnedList.length; i++) {
+            if ((pinnedList[i].name || "").toLowerCase() === n) return true
+        }
+        return false
+    }
+
+    function pinApp(name, iconStr, cmdStr) {
+        if (isPinned(name)) return
+        var next = pinnedList.slice(0)
+        next.push({ name: name, icon: iconStr, cmd: cmdStr })
+        pinnedList = next
+        savePins()
+    }
+
+    function unpinApp(name) {
+        var n = (name || "").toLowerCase()
+        var next = []
+        for (var i = 0; i < pinnedList.length; i++) {
+            if ((pinnedList[i].name || "").toLowerCase() !== n) next.push(pinnedList[i])
+        }
+        pinnedList = next
+        savePins()
+    }
 
     function resolveAppIcon(iconName) {
         if (!iconName || iconName === "") return Quickshell.iconPath("application-x-executable")
@@ -124,6 +179,15 @@ PanelWindow {
         clip: true
         transform: Translate { id: slideY; y: 0 }
         Keys.onEscapePressed: sys.closePopup()
+
+        // Click anywhere on StartMenu while ContextMenu is open to dismiss ContextMenu
+        MouseArea {
+            visible: sys.activePopup === "context"
+            anchors.fill: parent
+            z: 99
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: sys.activePopup = "start"
+        }
 
         ParallelAnimation {
             id: openAnim
@@ -277,10 +341,21 @@ PanelWindow {
                                             acceptedButtons: Qt.LeftButton | Qt.RightButton
                                             onClicked: function(mouse) {
                                                 if (mouse.button === Qt.RightButton) {
-                                                    var gx = Math.round((Screen.width - win.width) / 2 + pinTile.mapToItem(card, pinTile.width / 2, 0).x)
+                                                    var pinName = modelData.name
+                                                    var pinIcon = modelData.icon
+                                                    var pinCmd = modelData.cmd
+                                                    var pinMatch = (pinCmd || pinName).split(" ")[0].toLowerCase()
+                                                    var pos = pinTile.mapToItem(card, mouse.x, mouse.y)
+                                                    var gx = Math.round((Screen.width - win.width) / 2 + pos.x)
+                                                    var gy = Math.round(Screen.height - sys.s(48) - 8 - win.height + pos.y)
+                                                    var tbPinned = sys.isTaskbarPinned(pinMatch)
                                                     sys.openContextMenu(gx, [
-                                                        { label: "Open " + modelData.name, icon: "\uE8A7", action: function() { sys.launch(modelData.cmd) } }
-                                                    ])
+                                                        { label: "Open " + pinName, icon: "\uE8A7", action: function() { sys.launch(pinCmd) } },
+                                                        { label: "Unpin from Start", icon: "\uE77A", action: function() { win.unpinApp(pinName); sys.activePopup = "start" } },
+                                                        tbPinned
+                                                            ? { label: "Unpin from taskbar", icon: "\uE77A", action: function() { sys.unpinTaskbarApp(pinMatch); sys.activePopup = "start" } }
+                                                            : { label: "Pin to taskbar",     icon: "\uE718", action: function() { sys.pinTaskbarApp(pinName, pinIcon, pinCmd, pinMatch); sys.activePopup = "start" } }
+                                                    ], gy)
                                                 } else {
                                                     sys.launch(modelData.cmd)
                                                 }
@@ -298,6 +373,7 @@ PanelWindow {
 
                         RowLayout {
                             width: parent.width
+                            z: 20
 
                             Row {
                                 spacing: 8
@@ -343,46 +419,132 @@ PanelWindow {
 
                             Item { Layout.fillWidth: true }
 
-                            // View: Category / Grid toggle pill
-                            Rectangle {
+                            // View: Category / Grid / List dropdown pill (right-aligned)
+                            Item {
                                 visible: win.query.trim() === "" && win.selectedCategory === ""
-                                width: viewRow.implicitWidth + 16
-                                height: 26
-                                radius: 5
-                                color: viewHover.containsMouse ? "#20ffffff" : "#10ffffff"
-                                border.width: 1
-                                border.color: "#18ffffff"
+                                Layout.alignment: Qt.AlignRight
+                                Layout.preferredWidth: viewBtn.width
+                                Layout.preferredHeight: 26
+                                z: 10
 
-                                Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
+                                Rectangle {
+                                    id: viewBtn
+                                    width: viewRow.implicitWidth + 16
+                                    height: 26
+                                    radius: 5
+                                    color: viewHover.containsMouse || win.viewDropdownOpen ? "#24ffffff" : "#10ffffff"
+                                    border.width: 1
+                                    border.color: "#18ffffff"
 
-                                Row {
-                                    id: viewRow
-                                    anchors.centerIn: parent
-                                    spacing: 6
+                                    Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
-                                    Text {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: win.viewMode === "category" ? "View: Category" : "View: Grid"
-                                        color: "#e6ffffff"
-                                        font.family: "Segoe UI"
-                                        font.pixelSize: 12
-                                        renderType: Text.NativeRendering
+                                    Row {
+                                        id: viewRow
+                                        anchors.centerIn: parent
+                                        spacing: 6
+
+                                        Text {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: win.viewMode === "category"
+                                                  ? "View: Category"
+                                                  : (win.viewMode === "grid" ? "View: Grid" : "View: List")
+                                            color: "#e6ffffff"
+                                            font.family: "Segoe UI"
+                                            font.pixelSize: 12
+                                            renderType: Text.NativeRendering
+                                        }
+                                        Text {
+                                            anchors.verticalCenter: parent.verticalCenter
+                                            text: win.viewDropdownOpen ? "\uE70E" : "\uE70D"
+                                            color: "#ccffffff"
+                                            font.family: "Segoe Fluent Icons"
+                                            font.pixelSize: 10
+                                            renderType: Text.NativeRendering
+                                        }
                                     }
-                                    Text {
-                                        anchors.verticalCenter: parent.verticalCenter
-                                        text: "\uE70D"
-                                        color: "#ccffffff"
-                                        font.family: "Segoe Fluent Icons"
-                                        font.pixelSize: 10
-                                        renderType: Text.NativeRendering
+
+                                    MouseArea {
+                                        id: viewHover
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        onClicked: win.viewDropdownOpen = !win.viewDropdownOpen
                                     }
                                 }
 
-                                MouseArea {
-                                    id: viewHover
-                                    anchors.fill: parent
-                                    hoverEnabled: true
-                                    onClicked: win.viewMode = (win.viewMode === "category" ? "grid" : "category")
+                                // Dropdown menu (Category / Grid / List)
+                                Rectangle {
+                                    visible: win.viewDropdownOpen
+                                    anchors.top: viewBtn.bottom
+                                    anchors.topMargin: 4
+                                    anchors.right: viewBtn.right
+                                    width: 128
+                                    height: dropCol.implicitHeight + 8
+                                    radius: 8
+                                    color: "#f51c202c"
+                                    border.width: 1
+                                    border.color: "#44ffffff"
+
+                                    Column {
+                                        id: dropCol
+                                        anchors.fill: parent
+                                        anchors.margins: 4
+                                        spacing: 2
+
+                                        Repeater {
+                                            model: [
+                                                { id: "category", label: "Category" },
+                                                { id: "grid",     label: "Grid" },
+                                                { id: "list",     label: "List" }
+                                            ]
+
+                                            Rectangle {
+                                                required property var modelData
+                                                width: parent.width
+                                                height: 30
+                                                radius: 5
+                                                color: optHover.containsMouse
+                                                       ? "#22ffffff"
+                                                       : (win.viewMode === modelData.id ? "#14ffffff" : "transparent")
+
+                                                Behavior on color { ColorAnimation { duration: 120; easing.type: Easing.OutCubic } }
+
+                                                Row {
+                                                    anchors.verticalCenter: parent.verticalCenter
+                                                    anchors.left: parent.left
+                                                    anchors.leftMargin: 10
+                                                    spacing: 8
+
+                                                    Text {
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        text: win.viewMode === modelData.id ? "\uE73E" : ""
+                                                        width: 12
+                                                        color: "#60cdff"
+                                                        font.family: "Segoe Fluent Icons"
+                                                        font.pixelSize: 11
+                                                        renderType: Text.NativeRendering
+                                                    }
+                                                    Text {
+                                                        anchors.verticalCenter: parent.verticalCenter
+                                                        text: modelData.label
+                                                        color: "#ffffff"
+                                                        font.family: "Segoe UI"
+                                                        font.pixelSize: 12
+                                                        renderType: Text.NativeRendering
+                                                    }
+                                                }
+
+                                                MouseArea {
+                                                    id: optHover
+                                                    anchors.fill: parent
+                                                    hoverEnabled: true
+                                                    onClicked: {
+                                                        win.viewMode = modelData.id
+                                                        win.viewDropdownOpen = false
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -432,6 +594,7 @@ PanelWindow {
                                                 model: modelData.apps.slice(0, 4)
 
                                                 Rectangle {
+                                                    id: subAppTile
                                                     required property var modelData
                                                     width: 44
                                                     height: 44
@@ -452,9 +615,30 @@ PanelWindow {
                                                         id: subAppHover
                                                         anchors.fill: parent
                                                         hoverEnabled: true
-                                                        onClicked: {
-                                                            modelData.execute()
-                                                            sys.closePopup()
+                                                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                                        onClicked: function(mouse) {
+                                                            if (mouse.button === Qt.RightButton) {
+                                                                var entryRef = modelData
+                                                                var pos = subAppTile.mapToItem(card, mouse.x, mouse.y)
+                                                                var gx = Math.round((Screen.width - win.width) / 2 + pos.x)
+                                                                var gy = Math.round(Screen.height - sys.s(48) - 8 - win.height + pos.y)
+                                                                var cmdStr = entryRef.execString || entryRef.name.toLowerCase()
+                                                                var matchStr = (cmdStr.split(" ")[0] || entryRef.name).toLowerCase()
+                                                                var pinnedNow = win.isPinned(entryRef.name)
+                                                                var tbPinned = sys.isTaskbarPinned(matchStr)
+                                                                sys.openContextMenu(gx, [
+                                                                    { label: "Open " + entryRef.name, icon: "\uE8A7", action: function() { entryRef.execute(); sys.closePopup() } },
+                                                                    pinnedNow
+                                                                        ? { label: "Unpin from Start", icon: "\uE77A", action: function() { win.unpinApp(entryRef.name); sys.activePopup = "start" } }
+                                                                        : { label: "Pin to Start",     icon: "\uE718", action: function() { win.pinApp(entryRef.name, win.resolveAppIcon(entryRef.icon), cmdStr); sys.activePopup = "start" } },
+                                                                    tbPinned
+                                                                        ? { label: "Unpin from taskbar", icon: "\uE77A", action: function() { sys.unpinTaskbarApp(matchStr); sys.activePopup = "start" } }
+                                                                        : { label: "Pin to taskbar",     icon: "\uE718", action: function() { sys.pinTaskbarApp(entryRef.name, win.resolveAppIcon(entryRef.icon), cmdStr, matchStr); sys.activePopup = "start" } }
+                                                                ], gy)
+                                                            } else {
+                                                                modelData.execute()
+                                                                sys.closePopup()
+                                                            }
                                                         }
                                                     }
                                                 }
@@ -528,10 +712,22 @@ PanelWindow {
                                             onClicked: function(mouse) {
                                                 if (mouse.button === Qt.RightButton) {
                                                     var entryRef = modelData
-                                                    var gx = Math.round((Screen.width - win.width) / 2 + appRowItem.mapToItem(card, appRowItem.width / 2, 0).x)
+                                                    var pos = appRowItem.mapToItem(card, mouse.x, mouse.y)
+                                                    var gx = Math.round((Screen.width - win.width) / 2 + pos.x)
+                                                    var gy = Math.round(Screen.height - sys.s(48) - 8 - win.height + pos.y)
+                                                    var cmdStr = entryRef.execString || entryRef.name.toLowerCase()
+                                                    var matchStr = (cmdStr.split(" ")[0] || entryRef.name).toLowerCase()
+                                                    var pinnedNow = win.isPinned(entryRef.name)
+                                                    var tbPinned = sys.isTaskbarPinned(matchStr)
                                                     sys.openContextMenu(gx, [
-                                                        { label: "Open " + entryRef.name, icon: "\uE8A7", action: function() { entryRef.execute(); sys.closePopup() } }
-                                                    ])
+                                                        { label: "Open " + entryRef.name, icon: "\uE8A7", action: function() { entryRef.execute(); sys.closePopup() } },
+                                                        pinnedNow
+                                                            ? { label: "Unpin from Start", icon: "\uE77A", action: function() { win.unpinApp(entryRef.name); sys.activePopup = "start" } }
+                                                            : { label: "Pin to Start", icon: "\uE718", action: function() { win.pinApp(entryRef.name, win.resolveAppIcon(entryRef.icon), cmdStr); sys.activePopup = "start" } },
+                                                        tbPinned
+                                                            ? { label: "Unpin from taskbar", icon: "\uE77A", action: function() { sys.unpinTaskbarApp(matchStr); sys.activePopup = "start" } }
+                                                            : { label: "Pin to taskbar",     icon: "\uE718", action: function() { sys.pinTaskbarApp(entryRef.name, win.resolveAppIcon(entryRef.icon), cmdStr, matchStr); sys.activePopup = "start" } }
+                                                    ], gy)
                                                 } else {
                                                     modelData.execute()
                                                     sys.closePopup()
@@ -539,6 +735,83 @@ PanelWindow {
                                             }
                                         }
                                     }
+                            }
+                        }
+
+                        // List View (1-column alphabetical list)
+                        Column {
+                            visible: win.query.trim() === "" && win.selectedCategory === "" && win.viewMode === "list"
+                            width: parent.width
+                            spacing: 2
+
+                            Repeater {
+                                model: win.filteredApps
+
+                                Rectangle {
+                                    id: listRowItem
+                                    required property var modelData
+                                    width: bodyCol.width
+                                    height: 40
+                                    radius: 6
+                                    color: listRowMouse.containsMouse ? "#1affffff" : "transparent"
+
+                                    Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
+
+                                    RowLayout {
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 10
+                                        anchors.rightMargin: 10
+                                        spacing: 12
+
+                                        IconImage {
+                                            Layout.preferredWidth: 22
+                                            Layout.preferredHeight: 22
+                                            source: win.resolveAppIcon(modelData.icon)
+                                            mipmap: true
+                                        }
+
+                                        Text {
+                                            Layout.fillWidth: true
+                                            text: modelData.name
+                                            color: "#ffffff"
+                                            font.family: "Segoe UI"
+                                            font.pixelSize: 13
+                                            renderType: Text.NativeRendering
+                                            elide: Text.ElideRight
+                                        }
+                                    }
+
+                                    MouseArea {
+                                        id: listRowMouse
+                                        anchors.fill: parent
+                                        hoverEnabled: true
+                                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                        onClicked: function(mouse) {
+                                            if (mouse.button === Qt.RightButton) {
+                                                var entryRef = modelData
+                                                var pos = listRowItem.mapToItem(card, mouse.x, mouse.y)
+                                                var gx = Math.round((Screen.width - win.width) / 2 + pos.x)
+                                                var gy = Math.round(Screen.height - sys.s(48) - 8 - win.height + pos.y)
+                                                var cmdStr = entryRef.execString || entryRef.name.toLowerCase()
+                                                var matchStr = (cmdStr.split(" ")[0] || entryRef.name).toLowerCase()
+                                                var pinnedNow = win.isPinned(entryRef.name)
+                                                var tbPinned = sys.isTaskbarPinned(matchStr)
+                                                sys.openContextMenu(gx, [
+                                                    { label: "Open " + entryRef.name, icon: "\uE8A7", action: function() { entryRef.execute(); sys.closePopup() } },
+                                                    pinnedNow
+                                                        ? { label: "Unpin from Start", icon: "\uE77A", action: function() { win.unpinApp(entryRef.name); sys.activePopup = "start" } }
+                                                        : { label: "Pin to Start", icon: "\uE718", action: function() { win.pinApp(entryRef.name, win.resolveAppIcon(entryRef.icon), cmdStr); sys.activePopup = "start" } },
+                                                    tbPinned
+                                                        ? { label: "Unpin from taskbar", icon: "\uE77A", action: function() { sys.unpinTaskbarApp(matchStr); sys.activePopup = "start" } }
+                                                        : { label: "Pin to taskbar",     icon: "\uE718", action: function() { sys.pinTaskbarApp(entryRef.name, win.resolveAppIcon(entryRef.icon), cmdStr, matchStr); sys.activePopup = "start" } }
+                                                ], gy)
+                                            } else {
+                                                modelData.execute()
+                                                sys.closePopup()
+                                            }
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

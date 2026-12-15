@@ -10,7 +10,7 @@ ShellRoot {
         id: sys
     }
 
-    // Fullscreen click-away scrim when any flyout is open (Top layer, beneath Overlay taskbar & flyouts)
+    // Fullscreen click-away scrim when any flyout is open (Top layer, beneath Overlay taskbar & flyouss)
     PanelWindow {
         visible: sys.activePopup !== ""
         anchors {
@@ -376,6 +376,9 @@ ShellRoot {
                                     if (appBtn.modelData.cmd !== "") {
                                         menu.push({ label: appBtn.isRunning ? "New window" : "Open " + appBtn.modelData.name, icon: "\uE710", action: function() { sys.launch(appBtn.modelData.cmd) } })
                                     }
+                                    menu.push(appBtn.modelData.pinned
+                                              ? { label: "Unpin from taskbar", icon: "\uE77A", action: function() { sys.unpinTaskbarApp(appBtn.modelData.match); sys.closePopup() } }
+                                              : { label: "Pin to taskbar",     icon: "\uE718", action: function() { sys.pinTaskbarApp(appBtn.modelData.name, appBtn.modelData.icon, appBtn.modelData.cmd, appBtn.modelData.match); sys.closePopup() } })
                                     if (appBtn.isRunning && appBtn.modelData.address !== "") {
                                         if (menu.length > 0) menu.push({ sep: true })
                                         menu.push({ label: "Close window", icon: "\uE711", action: function() { sys.closeWindow(appBtn.modelData.address) } })

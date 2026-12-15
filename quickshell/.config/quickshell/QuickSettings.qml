@@ -381,14 +381,22 @@ PanelWindow {
                     RowLayout {
                         visible: sys.hasBrightness
                         width: parent.width - 36
-                        spacing: 12
+                        spacing: 16
 
-                        Text {
-                            text: "\uE706"
-                            color: "#ffffff"
-                            font.family: "Segoe Fluent Icons"
-                            font.pixelSize: 16
-                            renderType: Text.NativeRendering
+                        Item {
+                            Layout.preferredWidth: 26
+                            Layout.preferredHeight: 26
+
+                            Text {
+                                anchors.fill: parent
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
+                                text: "\uE706"
+                                color: "#ffffff"
+                                font.family: "Segoe Fluent Icons"
+                                font.pixelSize: 16
+                                renderType: Text.NativeRendering
+                            }
                         }
 
                         Item {
@@ -412,7 +420,7 @@ PanelWindow {
 
                             Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
-                                x: Math.max(0, Math.min(parent.width - width, (parent.width - width) * (sys.brightness / 100)))
+                                x: parent.width * (sys.brightness / 100) - width / 2
                                 width: brMouse.containsMouse || brMouse.pressed ? 18 : 16
                                 height: width
                                 radius: width / 2
@@ -439,7 +447,7 @@ PanelWindow {
                         }
 
                         Text {
-                            Layout.preferredWidth: 38
+                            Layout.preferredWidth: 32
                             horizontalAlignment: Text.AlignRight
                             text: sys.brightness + "%"
                             color: "#ccffffff"
@@ -452,10 +460,10 @@ PanelWindow {
                     // Volume Slider
                     RowLayout {
                         width: parent.width - 36
-                        spacing: 12
+                        spacing: 16
 
                         Rectangle {
-                            width: 26
+                            Layout.preferredWidth: 26
                             height: 26
                             radius: 4
                             color: muteMouse.containsMouse ? "#1affffff" : "transparent"
@@ -463,7 +471,9 @@ PanelWindow {
                             Behavior on color { ColorAnimation { duration: 140; easing.type: Easing.OutCubic } }
 
                             Text {
-                                anchors.centerIn: parent
+                                anchors.fill: parent
+                                horizontalAlignment: Text.AlignHCenter
+                                verticalAlignment: Text.AlignVCenter
                                 text: (sys.volMuted || sys.volPct <= 0)
                                       ? "\uE74F"
                                       : (sys.volPct < 33 ? "\uE993" : (sys.volPct < 66 ? "\uE994" : "\uE995"))
@@ -493,16 +503,20 @@ PanelWindow {
                                 color: "#33ffffff"
 
                                 Rectangle {
-                                    width: Math.max(0, Math.min(parent.width, parent.width * (sys.volPct / 100)))
+                                    width: Math.max(0, Math.min(parent.width, parent.width * ((sys.volMuted ? 0 : sys.volPct) / 100)))
                                     height: 4
                                     radius: 2
                                     color: sys.volMuted ? "#88ffffff" : "#60cdff"
+
+                                    Behavior on width { enabled: !volMouse.pressed; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                                 }
                             }
 
                             Rectangle {
                                 anchors.verticalCenter: parent.verticalCenter
-                                x: Math.max(0, Math.min(parent.width - width, (parent.width - width) * (sys.volPct / 100)))
+                                x: parent.width * ((sys.volMuted ? 0 : sys.volPct) / 100) - width / 2
+
+                                Behavior on x { enabled: !volMouse.pressed; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
                                 width: volMouse.containsMouse || volMouse.pressed ? 18 : 16
                                 height: width
                                 radius: width / 2
@@ -529,7 +543,7 @@ PanelWindow {
                         }
 
                         Rectangle {
-                            width: 26
+                            Layout.preferredWidth: 32
                             height: 26
                             radius: 4
                             color: mixMouse.containsMouse ? "#1affffff" : "transparent"

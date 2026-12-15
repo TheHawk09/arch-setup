@@ -8,7 +8,7 @@ PanelWindow {
     id: win
     required property var sys
 
-    visible: sys.activePopup === "search"
+    visible: sys.activePopup === "search" || (sys.activePopup === "context" && sys._returnPopup === "search")
     anchors {
         bottom: true
     }
@@ -95,6 +95,15 @@ PanelWindow {
         transform: Translate { id: slideY; y: 0 }
         Keys.onEscapePressed: sys.closePopup()
 
+        // Click anywhere on SearchPopup while ContextMenu is open to dismiss ContextMenu
+        MouseArea {
+            visible: sys.activePopup === "context"
+            anchors.fill: parent
+            z: 99
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: sys.activePopup = "search"
+        }
+
         ParallelAnimation {
             id: openAnim
             NumberAnimation { target: card; property: "opacity"; from: 0.0; to: 1.0; duration: 180; easing.type: Easing.OutCubic }
@@ -123,7 +132,7 @@ PanelWindow {
                     Rectangle {
                         visible: win.showBrightnessAction
                         width: parent.width
-                        height: 118
+                        height: 142
                         radius: 8
                         color: "#18ffffff"
                         border.width: 1
@@ -162,7 +171,7 @@ PanelWindow {
                                     spacing: 1
 
                                     Text {
-                                        text: "Adjust brightness"
+                                        text: "Increase brightness"
                                         color: "#ffffff"
                                         font.family: "Segoe UI"
                                         font.pixelSize: 13
@@ -177,11 +186,26 @@ PanelWindow {
                                         renderType: Text.NativeRendering
                                     }
                                 }
+
+                                Text {
+                                    text: "\uE712"
+                                    color: "#99ffffff"
+                                    font.family: "Segoe Fluent Icons"
+                                    font.pixelSize: 13
+                                    renderType: Text.NativeRendering
+                                }
+                                Text {
+                                    text: "\uE751"
+                                    color: "#99ffffff"
+                                    font.family: "Segoe Fluent Icons"
+                                    font.pixelSize: 13
+                                    renderType: Text.NativeRendering
+                                }
                             }
 
                             Rectangle {
                                 width: parent.width
-                                height: 52
+                                height: 70
                                 radius: 6
                                 color: "#14ffffff"
 
@@ -192,14 +216,25 @@ PanelWindow {
 
                                     RowLayout {
                                         width: parent.width
-                                        Text {
-                                            text: "Built-in display brightness"
-                                            color: "#ccffffff"
-                                            font.family: "Segoe UI"
-                                            font.pixelSize: 11
-                                            renderType: Text.NativeRendering
+                                        Column {
+                                            Layout.fillWidth: true
+                                            spacing: 1
+                                            Text {
+                                                text: "Brightness"
+                                                color: "#ffffff"
+                                                font.family: "Segoe UI"
+                                                font.pixelSize: 12
+                                                font.weight: Font.DemiBold
+                                                renderType: Text.NativeRendering
+                                            }
+                                            Text {
+                                                text: "Adjust the brightness of the built-in display"
+                                                color: "#aaffffff"
+                                                font.family: "Segoe UI"
+                                                font.pixelSize: 11
+                                                renderType: Text.NativeRendering
+                                            }
                                         }
-                                        Item { Layout.fillWidth: true }
                                         Text {
                                             text: sys.brightness + "%"
                                             color: "#ffffff"
@@ -230,7 +265,7 @@ PanelWindow {
 
                                         Rectangle {
                                             anchors.verticalCenter: parent.verticalCenter
-                                            x: Math.max(0, Math.min(parent.width - width, (parent.width - width) * (sys.brightness / 100)))
+                                            x: parent.width * (sys.brightness / 100) - width / 2
                                             width: 14
                                             height: 14
                                             radius: 7
@@ -262,7 +297,7 @@ PanelWindow {
                     Rectangle {
                         visible: win.showVolumeAction
                         width: parent.width
-                        height: 118
+                        height: 142
                         radius: 8
                         color: "#18ffffff"
                         border.width: 1
@@ -315,11 +350,26 @@ PanelWindow {
                                         renderType: Text.NativeRendering
                                     }
                                 }
+
+                                Text {
+                                    text: "\uE712"
+                                    color: "#99ffffff"
+                                    font.family: "Segoe Fluent Icons"
+                                    font.pixelSize: 13
+                                    renderType: Text.NativeRendering
+                                }
+                                Text {
+                                    text: "\uE751"
+                                    color: "#99ffffff"
+                                    font.family: "Segoe Fluent Icons"
+                                    font.pixelSize: 13
+                                    renderType: Text.NativeRendering
+                                }
                             }
 
                             Rectangle {
                                 width: parent.width
-                                height: 52
+                                height: 70
                                 radius: 6
                                 color: "#14ffffff"
 
@@ -330,14 +380,25 @@ PanelWindow {
 
                                     RowLayout {
                                         width: parent.width
-                                        Text {
-                                            text: sys.volMuted ? "Muted (click icon to unmute)" : "System output volume"
-                                            color: "#ccffffff"
-                                            font.family: "Segoe UI"
-                                            font.pixelSize: 11
-                                            renderType: Text.NativeRendering
+                                        Column {
+                                            Layout.fillWidth: true
+                                            spacing: 1
+                                            Text {
+                                                text: "Volume"
+                                                color: "#ffffff"
+                                                font.family: "Segoe UI"
+                                                font.pixelSize: 12
+                                                font.weight: Font.DemiBold
+                                                renderType: Text.NativeRendering
+                                            }
+                                            Text {
+                                                text: sys.volMuted ? "Muted (click icon to unmute)" : "Adjust the system output volume"
+                                                color: "#aaffffff"
+                                                font.family: "Segoe UI"
+                                                font.pixelSize: 11
+                                                renderType: Text.NativeRendering
+                                            }
                                         }
-                                        Item { Layout.fillWidth: true }
                                         Text {
                                             text: sys.volPct + "%"
                                             color: "#ffffff"
@@ -359,7 +420,7 @@ PanelWindow {
                                             color: "#33ffffff"
 
                                             Rectangle {
-                                                width: Math.max(0, Math.min(parent.width, parent.width * (sys.volPct / 100)))
+                                                width: Math.max(0, Math.min(parent.width, parent.width * ((sys.volMuted ? 0 : sys.volPct) / 100)))
                                                 height: 4
                                                 radius: 2
                                                 color: "#60cdff"
@@ -368,7 +429,7 @@ PanelWindow {
 
                                         Rectangle {
                                             anchors.verticalCenter: parent.verticalCenter
-                                            x: Math.max(0, Math.min(parent.width - width, (parent.width - width) * (sys.volPct / 100)))
+                                            x: parent.width * ((sys.volMuted ? 0 : sys.volPct) / 100) - width / 2
                                             width: 14
                                             height: 14
                                             radius: 7
@@ -401,6 +462,7 @@ PanelWindow {
                         model: win.matchedApps
 
                         Rectangle {
+                            id: searchRowItem
                             required property var modelData
                             width: parent.width
                             height: 48
@@ -466,8 +528,27 @@ PanelWindow {
                                 id: rowHover
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                onClicked: {
-                                    if (modelData.type === "app") {
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                onClicked: function(mouse) {
+                                    if (mouse.button === Qt.RightButton) {
+                                        var itemRef = modelData
+                                        var pos = searchRowItem.mapToItem(card, mouse.x, mouse.y)
+                                        var gx = Math.round((Screen.width - win.width) / 2 + pos.x)
+                                        var gy = Math.round(Screen.height - sys.s(48) - 10 - win.height + pos.y)
+                                        var cmdStr = itemRef.type === "app" ? (itemRef.entry.execString || itemRef.name.toLowerCase()) : itemRef.cmd
+                                        var matchStr = (cmdStr.split(" ")[0] || itemRef.name).toLowerCase()
+                                        var iconUrl = itemRef.type === "app" ? sys.resolveIcon(matchStr) : itemRef.icon
+                                        var tbPinned = sys.isTaskbarPinned(matchStr)
+                                        sys.openContextMenu(gx, [
+                                            { label: "Open " + itemRef.name, icon: "\uE8A7", action: function() {
+                                                if (itemRef.type === "app") { itemRef.entry.execute(); sys.closePopup() }
+                                                else sys.launch(itemRef.cmd)
+                                            } },
+                                            tbPinned
+                                                ? { label: "Unpin from taskbar", icon: "\uE77A", action: function() { sys.unpinTaskbarApp(matchStr); sys.activePopup = "search" } }
+                                                : { label: "Pin to taskbar",     icon: "\uE718", action: function() { sys.pinTaskbarApp(itemRef.name, iconUrl, cmdStr, matchStr); sys.activePopup = "search" } }
+                                        ], gy)
+                                    } else if (modelData.type === "app") {
                                         modelData.entry.execute()
                                         sys.closePopup()
                                     } else {
