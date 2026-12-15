@@ -59,6 +59,7 @@ QtObject {
     property string _clientsKey: ""
     property string activeClass: ""
     property string activeAddress: ""
+    property int activeWorkspaceId: 1
 
     readonly property var defaultPinnedApps: [
         { name: "File Explorer", icon: Qt.resolvedUrl("assets/explorer.png"), cmd: "thunar", match: "thunar" },
@@ -202,14 +203,72 @@ QtObject {
         closePopup()
     }
 
+    function countRunning(match) {
+        var m = (match || "").toLowerCase()
+        var n = 0
+        for (var i = 0; i < openClients.length; i++) {
+            if ((openClients[i].class || "").toLowerCase().indexOf(m) !== -1) n++
+        }
+        return n
+    }
+
+    function _closeAddresses(addrs) {
+        if (!addrs || addrs.length === 0) return
+        var quoted = addrs.map(function(a) { return "'address:" + a + "'" }).join(",")
+        var lua = "local p=hl.get_config('cursor:no_warps'); hl.config({cursor={no_warps=true}}); for _,w in ipairs({" + quoted + "}) do hl.dispatch(hl.dsp.focus({window=w})); hl.dispatch(hl.dsp.window.close()) end; hl.config({cursor={no_warps=p}})"
+        var fallback = addrs.map(function(a) { return "hyprctl dispatch closewindow address:" + a }).join("; ")
+        Quickshell.execDetached([
+            "sh", "-c",
+            "hyprctl eval \"" + lua + "\" >/dev/null 2>&1 || (" + fallback + ")"
+        ])
+    }
+
     function closeWindow(addr) {
         if (addr) {
-            Quickshell.execDetached([
-                "sh", "-c",
-                "hyprctl eval \"hl.dispatch(hl.dsp.window.close({ window = 'address:" + addr + "' }))\" >/dev/null 2>&1 || hyprctl dispatch closewindow address:" + addr
-            ])
+            _closeAddresses([addr])
             refreshWindows()
         }
+        closePopup()
+    }
+
+    function countRunningOnDesktop(match) {
+        var m = (match || "").toLowerCase()
+        var n = 0
+        for (var i = 0; i < openClients.length; i++) {
+            var c = openClients[i]
+            if ((c.class || "").toLowerCase().indexOf(m) !== -1 && c.workspace && c.workspace.id === activeWorkspaceId) n++
+        }
+        return n
+    }
+
+    function closeAllWindowsOnDesktop(match) {
+        var m = (match || "").toLowerCase()
+        var addrs = []
+        for (var i = 0; i < openClients.length; i++) {
+            var c = openClients[i]
+            var cls = (c.class || "").toLowerCase()
+            var addr = c.address || ""
+            if (cls.indexOf(m) !== -1 && addr !== "" && c.workspace && c.workspace.id === activeWorkspaceId) {
+                addrs.push(addr)
+            }
+        }
+        _closeAddresses(addrs)
+        refreshWindows()
+        closePopup()
+    }
+
+    function closeAllWindows(match) {
+        var m = (match || "").toLowerCase()
+        var addrs = []
+        for (var i = 0; i < openClients.length; i++) {
+            var cls = (openClients[i].class || "").toLowerCase()
+            var addr = openClients[i].address || ""
+            if (cls.indexOf(m) !== -1 && addr !== "") {
+                addrs.push(addr)
+            }
+        }
+        _closeAddresses(addrs)
+        refreshWindows()
         closePopup()
     }
 
@@ -333,6 +392,7 @@ QtObject {
     }
 
     property Process statusProc: Process {
+        running: true
         command: [
             "sh", "-c",
             "bat=$(ls -d /sys/class/power_supply/BAT* 2>/dev/null | head -n 1);" +
@@ -393,9 +453,10 @@ QtObject {
     }
 
     property Process winProc: Process {
+        running: true
         command: [
             "sh", "-c",
-            "hyprctl activewindow -j 2>/dev/null; echo '---SPLIT---'; hyprctl clients -j 2>/dev/null"
+            "hyprctl activewindow -j 2>/dev/null; echo '---SPLIT---'; hyprctl clients -j 2>/dev/null; echo '---SPLIT---'; hyprctl activeworkspace -j 2>/dev/null"
         ]
         stdout: StdioCollector {
             onStreamFinished: {
@@ -422,6 +483,12 @@ QtObject {
                         sys._clientsKey = ""
                         sys.openClients = []
                     }
+                }
+                if (chunks.length >= 3) {
+                    try {
+                        var aws = JSON.parse(chunks[2].trim() || "{}")
+                        if (aws && aws.id !== undefined) sys.activeWorkspaceId = aws.id
+                    } catch (e) {}
                 }
             }
         }

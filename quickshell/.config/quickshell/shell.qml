@@ -381,7 +381,16 @@ ShellRoot {
                                               : { label: "Pin to taskbar",     icon: "\uE718", action: function() { sys.pinTaskbarApp(appBtn.modelData.name, appBtn.modelData.icon, appBtn.modelData.cmd, appBtn.modelData.match); sys.closePopup() } })
                                     if (appBtn.isRunning && appBtn.modelData.address !== "") {
                                         if (menu.length > 0) menu.push({ sep: true })
-                                        menu.push({ label: "Close window", icon: "\uE711", action: function() { sys.closeWindow(appBtn.modelData.address) } })
+                                        var winCount = sys.countRunning(appBtn.modelData.match)
+                                        var deskCount = sys.countRunningOnDesktop(appBtn.modelData.match)
+                                        if (deskCount > 1) {
+                                            menu.push({ label: "Close all on this desktop (" + deskCount + ")", icon: "\uE711", action: function() { sys.closeAllWindowsOnDesktop(appBtn.modelData.match) } })
+                                        }
+                                        if (winCount > 1) {
+                                            menu.push({ label: "Close all windows (" + winCount + ")", icon: "\uE711", action: function() { sys.closeAllWindows(appBtn.modelData.match) } })
+                                        } else {
+                                            menu.push({ label: "Close window", icon: "\uE711", action: function() { sys.closeWindow(appBtn.modelData.address) } })
+                                        }
                                     }
                                     if (menu.length > 0) sys.openContextMenu(gx, menu)
                                 } else if (mouse.button === Qt.MiddleButton && appBtn.modelData.cmd !== "") {

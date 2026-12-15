@@ -7,7 +7,8 @@ PanelWindow {
     id: win
     required property var sys
 
-    visible: sys.activePopup === "quick"
+    readonly property bool isOpen: sys.activePopup === "quick"
+    visible: isOpen || closeAnim.running
     anchors {
         bottom: true
         right: true
@@ -21,8 +22,14 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     color: "transparent"
 
-    onVisibleChanged: {
-        if (visible) openAnim.restart()
+    onIsOpenChanged: {
+        if (isOpen) {
+            closeAnim.stop()
+            openAnim.restart()
+        } else {
+            openAnim.stop()
+            closeAnim.restart()
+        }
     }
 
     Item {
@@ -40,6 +47,12 @@ PanelWindow {
                 id: openAnim
                 NumberAnimation { target: stackCol; property: "opacity"; from: 0.0; to: 1.0; duration: 180; easing.type: Easing.OutCubic }
                 NumberAnimation { target: slideY; property: "y"; from: 14; to: 0; duration: 180; easing.type: Easing.OutCubic }
+            }
+
+            ParallelAnimation {
+                id: closeAnim
+                NumberAnimation { target: stackCol; property: "opacity"; from: 1.0; to: 0.0; duration: 140; easing.type: Easing.InCubic }
+                NumberAnimation { target: slideY; property: "y"; from: 0; to: 12; duration: 140; easing.type: Easing.InCubic }
             }
 
             // Top Floating Media Player Card (Build 26340 style, auto-shows when playerctl active)

@@ -9,7 +9,8 @@ PanelWindow {
     id: win
     required property var sys
 
-    visible: sys.activePopup === "start" || (sys.activePopup === "context" && sys._returnPopup === "start")
+    readonly property bool isOpen: sys.activePopup === "start" || (sys.activePopup === "context" && sys._returnPopup === "start")
+    visible: isOpen || closeAnim.running
     anchors {
         bottom: true
     }
@@ -27,14 +28,18 @@ PanelWindow {
     property string selectedCategory: ""
     property bool powerMenuOpen: false
 
-    onVisibleChanged: {
-        if (visible) {
+    onIsOpenChanged: {
+        if (isOpen) {
+            closeAnim.stop()
             query = ""
             selectedCategory = ""
             powerMenuOpen = false
             viewDropdownOpen = false
             searchInput.forceActiveFocus()
             openAnim.restart()
+        } else {
+            openAnim.stop()
+            closeAnim.restart()
         }
     }
 
@@ -193,6 +198,12 @@ PanelWindow {
             id: openAnim
             NumberAnimation { target: card; property: "opacity"; from: 0.0; to: 1.0; duration: 180; easing.type: Easing.OutCubic }
             NumberAnimation { target: slideY; property: "y"; from: 14; to: 0; duration: 180; easing.type: Easing.OutCubic }
+        }
+
+        ParallelAnimation {
+            id: closeAnim
+            NumberAnimation { target: card; property: "opacity"; from: 1.0; to: 0.0; duration: 140; easing.type: Easing.InCubic }
+            NumberAnimation { target: slideY; property: "y"; from: 0; to: 12; duration: 140; easing.type: Easing.InCubic }
         }
 
         ColumnLayout {

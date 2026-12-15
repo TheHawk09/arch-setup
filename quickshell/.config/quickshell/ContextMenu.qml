@@ -6,7 +6,8 @@ PanelWindow {
     id: win
     required property var sys
 
-    visible: sys.activePopup === "context" && sys.ctxMenuItems.length > 0
+    readonly property bool isOpen: sys.activePopup === "context" && sys.ctxMenuItems.length > 0
+    visible: isOpen || closeAnim.running
     anchors {
         top: true
         left: true
@@ -24,8 +25,14 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     color: "transparent"
 
-    onVisibleChanged: {
-        if (visible) openAnim.restart()
+    onIsOpenChanged: {
+        if (isOpen) {
+            closeAnim.stop()
+            openAnim.restart()
+        } else {
+            openAnim.stop()
+            closeAnim.restart()
+        }
     }
 
     Item {
@@ -47,6 +54,12 @@ PanelWindow {
                 id: openAnim
                 NumberAnimation { target: card; property: "opacity"; from: 0.0; to: 1.0; duration: 160; easing.type: Easing.OutCubic }
                 NumberAnimation { target: slideY; property: "y"; from: 10; to: 0; duration: 160; easing.type: Easing.OutCubic }
+            }
+
+            ParallelAnimation {
+                id: closeAnim
+                NumberAnimation { target: card; property: "opacity"; from: 1.0; to: 0.0; duration: 120; easing.type: Easing.InCubic }
+                NumberAnimation { target: slideY; property: "y"; from: 0; to: 8; duration: 120; easing.type: Easing.InCubic }
             }
 
             Column {
