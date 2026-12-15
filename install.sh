@@ -35,4 +35,7 @@ if command -v fish >/dev/null 2>&1 && [ "$SHELL" != "/usr/bin/fish" ]; then
     chsh -s /usr/bin/fish
 fi
 
+echo "==> Silencing boot/shutdown kernel & systemd messages..."
+sudo sh -c 'for f in /boot/loader/entries/*.conf; do [ -f "$f" ] && ! grep -q "systemd.show_status=false" "$f" && sed -i "s/^options .*/& quiet loglevel=3 systemd.show_status=false rd.udev.log_level=3 vt.global_cursor_default=0/" "$f"; done'
+
 echo "Done! Reboot to apply everything cleanly."
