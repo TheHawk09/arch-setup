@@ -8,7 +8,7 @@ paru -S --needed - < "$REPO_DIR/pkglist.txt"
 
 echo "==> Stowing dotfiles..."
 cd "$REPO_DIR"
-stow bash espanso fish gtk hypr kitty mako mime rofi starship vscode waybar
+stow bash espanso fish gtk hypr kitty mako mime quickshell rofi starship vscode waybar
 
 echo "==> Restoring /etc/ configs and generating locales..."
 sudo cp -r "$REPO_DIR/etc/"* /etc/
@@ -29,5 +29,10 @@ fc-cache -fv
 
 echo "==> Applying default purple theme..."
 "$REPO_DIR/bin/theme" purple
+
+echo "==> Setting Fish as default login shell..."
+if command -v fish >/dev/null 2>&1 && [ "$SHELL" != "/usr/bin/fish" ]; then
+    chsh -s /usr/bin/fish
+fi
 
 echo "Done! Reboot to apply everything cleanly."
