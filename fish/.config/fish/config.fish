@@ -5,7 +5,7 @@ fish_add_path ~/arch-setup/bin
 # Auto-start Hyprland on TTY1 login
 if status is-login
     if not set -q WAYLAND_DISPLAY; and test "$XDG_VTNR" = "1"
-        exec Hyprland
+        exec start-hyprland
     end
 end
 
